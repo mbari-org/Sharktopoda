@@ -10,6 +10,8 @@ struct VideoInfo: Codable {
   var url: String
   var durationMillis: Int
   var frameRate: Float
+  var width: Int
+  var height: Int
   var isKey: Bool
   
   init(using videoWindow: VideoWindow) {
@@ -18,6 +20,8 @@ struct VideoInfo: Codable {
     self.url = videoAsset.url.absoluteString
     self.durationMillis = videoAsset.duration.millis
     self.frameRate = videoAsset.frameRate
+    self.width = Int(videoAsset.fullSize.width.rounded())
+    self.height = Int(videoAsset.fullSize.height.rounded())
     self.isKey = videoWindow.windowData.windowKeyInfo.isKey
   }
 }

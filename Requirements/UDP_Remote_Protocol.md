@@ -312,7 +312,9 @@ If the window with `uuid` does not exist it should respond with
 {"command": "request information"}
 ```
 
-It should return the `uuid` and `url` of the current or last focused window as well as the length of the video in milliseconds (named as `durationMillis`) and the `frameRate` of the video file. The `isKey` field indicates if the window is currently handling user keyboard input.
+It should return the `uuid` and `url` of the current or last focused window as well as the length of the video in milliseconds (named as `durationMillis`), the `frameRate` of the video file, and the `width` and `height` of the video in pixels. The `isKey` field indicates if the window is currently handling user keyboard input.
+
+`width` and `height` are integers giving the unscaled size of the video, regardless of the current window size. Any rotation stored in the video file is applied, so they describe the video as displayed. This is the same coordinate space used by [localizations](#localizations).
 
 ```json
 {
@@ -322,6 +324,8 @@ It should return the `uuid` and `url` of the current or last focused window as w
   "url": "http://someurl/and/moviefile.mov",
   "durationMillis": 150000,
   "frameRate": 29.97,
+  "width": 1920,
+  "height": 1080,
   "isKey": true
 }
 ```
@@ -344,7 +348,7 @@ If no video windows are currently available (i.e., either no successful `open` c
 {"command": "request all information"}
 ```
 
-It should return info for all open videos like the following:
+It should return info for all open videos. The fields of each video, including `width` and `height`, are the same as in [`request information`](#req_info):
 
 ```json
 {
@@ -356,6 +360,8 @@ It should return info for all open videos like the following:
       "url": "http://someurl/and/moviefile.mov",
       "durationMillis": 150000,
       "frameRate": 29.97,
+      "width": 1920,
+      "height": 1080,
       "isKey": false
     },
     {
@@ -363,6 +369,8 @@ It should return info for all open videos like the following:
       "url": "file://someotherurl/and/moviefile.mp4",
       "durationMillis": 250300,
       "frameRate": 59.97,
+      "width": 3840,
+      "height": 2160,
       "isKey": true
     }
   ]

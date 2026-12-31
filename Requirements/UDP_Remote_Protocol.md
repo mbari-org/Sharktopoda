@@ -742,6 +742,54 @@ A localization defines a rectangular region of interest on the video. Users shou
 
 ![Image Coordinate System](assets/ImageCoordinateSystem.png)
 
+##### Whole pixels and normalized coordinates
+
+In this protocol, a localization's `x`, `y`, `width`, and `height` are always **pixel** values, never normalized ones. This section uses these names to keep the two apart:
+
+| Name | Meaning | Type |
+|---|---|---|
+| `x`, `y`, `width`, `height` | The localization fields in this protocol, in pixels | integer |
+| `xNorm`, `yNorm`, `widthNorm`, `heightNorm` | The same box normalized to `[0,1]`, as stored by other applications. Never sent to Sharktopoda | decimal |
+| `videoWidth`, `videoHeight` | The size of the video in pixels: the `width` and `height` returned by [`request information`](#req_info) | integer |
+
+`x`, `y`, `width`, and `height` must be JSON integers. A message containing a fractional value, such as `10.5`, is rejected with cause `Invalid message`.
+
+An integer pixel coordinate names the edge _before_ that pixel, so a box covers the pixels from `x` up to, but not including, `x + width`. The right edge of a 1920 pixel wide video is 1920.
+
+When a box has fractional pixel values, round its _edges_ to the nearest integer and derive the size from them. Do not round or truncate the width and height directly, as that can move the far edge by a pixel. Sharktopoda follows this rule for the localizations it sends.
+
+To convert a normalized box to the pixel values used in this protocol:
+
+```
+left   = round(xNorm * videoWidth)
+top    = round(yNorm * videoHeight)
+right  = round((xNorm + widthNorm) * videoWidth)
+bottom = round((yNorm + heightNorm) * videoHeight)
+
+x      = left
+y      = top
+width  = right - left
+height = bottom - top
+```
+
+To convert pixel values from this protocol to a normalized box, divide as decimals (not integer division) and do not round:
+
+```
+xNorm      = x / videoWidth
+yNorm      = y / videoHeight
+widthNorm  = width / videoWidth
+heightNorm = height / videoHeight
+```
+
+For example, in a 1920 x 1080 video:
+
+| | x | y | width | height |
+|---|---|---|---|---|
+| Normalized | `xNorm` = 0.25 | `yNorm` = 0.5 | `widthNorm` = 0.1 | `heightNorm` = 0.2 |
+| Pixels | `x` = 480 | `y` = 540 | `width` = 192 | `height` = 216 |
+
+NOTE: For videos with non-square pixels or a clean aperture (cropping metadata), `videoWidth` and `videoHeight` can differ from the encoded frame size, and so from the size of images saved by [frame capture](#frame_capture). Use `videoWidth` and `videoHeight` only for localizations exchanged with Sharktopoda.
+
 Localizations can be added, selected, deleted, or modified from either a remote app __or__ from Sharktopoda. If a localization is created/mutated in Sharktopoda, it will notify the remote app using UDP via the port defined by the `connect` command.
 
 Incoming messages will be no larger than 4096 bytes. In practice, the remote application will not send more than 10 localizations to Sharktopoda in a single Add or Update message.

@@ -23,10 +23,15 @@ struct ClientLocalization: Codable {
     concept = localization.concept
     durationMillis = localization.duration.millis
     elapsedTimeMillis = localization.time.millis
-    x = Int(localization.region.minX)
-    y = Int(localization.region.minY)
-    width = Int(localization.region.width)
-    height = Int(localization.region.height)
+
+    // Round the edges and derive the size. Rounding (or truncating) origin and size separately
+    // can move the far edge, and truncating turns 14.999999999999998 into 14.
+    let region = localization.region
+    x = Int(region.minX.rounded())
+    y = Int(region.minY.rounded())
+    width = Int(region.maxX.rounded()) - x
+    height = Int(region.maxY.rounded()) - y
+
     color = localization.hexColor
   }
 }

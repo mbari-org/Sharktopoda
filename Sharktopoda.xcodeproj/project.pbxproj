@@ -10,6 +10,8 @@
 		A1F7A0012F6F4101000A0001 /* FrameTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F7A0022F6F4101000A0002 /* FrameTiming.swift */; };
 		A1F7A0032F6F4101000A0003 /* FrameTimingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F7A0042F6F4101000A0004 /* FrameTimingTests.swift */; };
 		A1F7A0052F6F4201000A0005 /* UDPClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F7A0062F6F4201000A0006 /* UDPClientTests.swift */; };
+		A1F7A0072F6F4201000A0007 /* VideoInfoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F7A0082F6F4201000A0008 /* VideoInfoTests.swift */; };
+		A1F7A0092F6F4201000A0009 /* ClientLocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F7A00A2F6F4201000A000A /* ClientLocalizationTests.swift */; };
 		E200F269294B7EFA004AEBF9 /* OpenMainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E200F268294B7EFA004AEBF9 /* OpenMainView.swift */; };
 		E2020D732926E8AE0090B60B /* SharktopodaAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2020D722926E8AE0090B60B /* SharktopodaAppDelegate.swift */; };
 		E2020D77292834770090B60B /* VideoControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2020D76292834770090B60B /* VideoControlView.swift */; };
@@ -185,6 +187,8 @@
 		A1F7A0022F6F4101000A0002 /* FrameTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameTiming.swift; sourceTree = "<group>"; };
 		A1F7A0042F6F4101000A0004 /* FrameTimingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameTimingTests.swift; sourceTree = "<group>"; };
 		A1F7A0062F6F4201000A0006 /* UDPClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UDPClientTests.swift; sourceTree = "<group>"; };
+		A1F7A0082F6F4201000A0008 /* VideoInfoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoInfoTests.swift; sourceTree = "<group>"; };
+		A1F7A00A2F6F4201000A000A /* ClientLocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClientLocalizationTests.swift; sourceTree = "<group>"; };
 		D305DEB62F3EAB9800ED6306 /* Sharktopoda.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = Sharktopoda.xctestplan; sourceTree = "<group>"; };
 		E200F268294B7EFA004AEBF9 /* OpenMainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenMainView.swift; sourceTree = "<group>"; };
 		E2020D722926E8AE0090B60B /* SharktopodaAppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharktopodaAppDelegate.swift; sourceTree = "<group>"; };
@@ -669,6 +673,8 @@
 				E2C22E9628CFDC28003CD976 /* SharktopodaTests.swift */,
 				A1F7A0042F6F4101000A0004 /* FrameTimingTests.swift */,
 				A1F7A0062F6F4201000A0006 /* UDPClientTests.swift */,
+				A1F7A0082F6F4201000A0008 /* VideoInfoTests.swift */,
+				A1F7A00A2F6F4201000A000A /* ClientLocalizationTests.swift */,
 			);
 			path = SharktopodaTests;
 			sourceTree = "<group>";
@@ -1115,6 +1121,8 @@
 				E2C22E9728CFDC28003CD976 /* SharktopodaTests.swift in Sources */,
 				A1F7A0032F6F4101000A0003 /* FrameTimingTests.swift in Sources */,
 				A1F7A0052F6F4201000A0005 /* UDPClientTests.swift in Sources */,
+				A1F7A0072F6F4201000A0007 /* VideoInfoTests.swift in Sources */,
+				A1F7A0092F6F4201000A0009 /* ClientLocalizationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

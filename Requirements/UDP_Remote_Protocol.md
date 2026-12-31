@@ -312,7 +312,9 @@ If the window with `uuid` does not exist it should respond with
 {"command": "request information"}
 ```
 
-It should return the `uuid` and `url` of the current or last focused window as well as the length of the video in milliseconds (named as `durationMillis`) and the `frameRate` of the video file. The `isKey` field indicates if the window is currently handling user keyboard input.
+It should return the `uuid` and `url` of the current or last focused window as well as the length of the video in milliseconds (named as `durationMillis`), the `frameRate` of the video file, and the `width` and `height` of the video in pixels. The `isKey` field indicates if the window is currently handling user keyboard input.
+
+`width` and `height` are integers giving the size of the full encoded video frame, regardless of the current window size. Any rotation stored in the video file is applied. A clean aperture (the `clap` atom) and a non-square pixel aspect ratio are _not_ applied. This is the same size as the video Sharktopoda displays (before scaling to the window) and the images saved by [frame capture](#frame_capture), and the same coordinate space used by [localizations](#localizations).
 
 ```json
 {
@@ -322,6 +324,8 @@ It should return the `uuid` and `url` of the current or last focused window as w
   "url": "http://someurl/and/moviefile.mov",
   "durationMillis": 150000,
   "frameRate": 29.97,
+  "width": 1920,
+  "height": 1080,
   "isKey": true
 }
 ```
@@ -344,7 +348,7 @@ If no video windows are currently available (i.e., either no successful `open` c
 {"command": "request all information"}
 ```
 
-It should return info for all open videos like the following:
+It should return info for all open videos. The fields of each video, including `width` and `height`, are the same as in [`request information`](#req_info):
 
 ```json
 {
@@ -356,6 +360,8 @@ It should return info for all open videos like the following:
       "url": "http://someurl/and/moviefile.mov",
       "durationMillis": 150000,
       "frameRate": 29.97,
+      "width": 1920,
+      "height": 1080,
       "isKey": false
     },
     {
@@ -363,6 +369,8 @@ It should return info for all open videos like the following:
       "url": "file://someotherurl/and/moviefile.mp4",
       "durationMillis": 250300,
       "frameRate": 59.97,
+      "width": 3840,
+      "height": 2160,
       "isKey": true
     }
   ]
@@ -733,6 +741,54 @@ A localization defines a rectangular region of interest on the video. Users shou
 `x`, `y`, `width`, and `height` are in the same coordinates as the unscaled video. Localizations use an "ocean" coordinate system where origin is the upper-left, +X is right, +Y is down:
 
 ![Image Coordinate System](assets/ImageCoordinateSystem.png)
+
+##### Whole pixels and normalized coordinates
+
+In this protocol, a localization's `x`, `y`, `width`, and `height` are always **pixel** values, never normalized ones. This section uses these names to keep the two apart:
+
+| Name | Meaning | Type |
+|---|---|---|
+| `x`, `y`, `width`, `height` | The localization fields in this protocol, in pixels | integer |
+| `xNorm`, `yNorm`, `widthNorm`, `heightNorm` | The same box normalized to `[0,1]`, as stored by other applications. Never sent to Sharktopoda | decimal |
+| `videoWidth`, `videoHeight` | The size of the video in pixels: the `width` and `height` returned by [`request information`](#req_info) | integer |
+
+`x`, `y`, `width`, and `height` must be JSON integers. A message containing a fractional value, such as `10.5`, is rejected with cause `Invalid message`.
+
+An integer pixel coordinate names the edge _before_ that pixel, so a box covers the pixels from `x` up to, but not including, `x + width`. The right edge of a 1920 pixel wide video is 1920.
+
+When a box has fractional pixel values, round its _edges_ to the nearest integer and derive the size from them. Do not round or truncate the width and height directly, as that can move the far edge by a pixel. Sharktopoda follows this rule for the localizations it sends.
+
+To convert a normalized box to the pixel values used in this protocol:
+
+```
+left   = round(xNorm * videoWidth)
+top    = round(yNorm * videoHeight)
+right  = round((xNorm + widthNorm) * videoWidth)
+bottom = round((yNorm + heightNorm) * videoHeight)
+
+x      = left
+y      = top
+width  = right - left
+height = bottom - top
+```
+
+To convert pixel values from this protocol to a normalized box, divide as decimals (not integer division) and do not round:
+
+```
+xNorm      = x / videoWidth
+yNorm      = y / videoHeight
+widthNorm  = width / videoWidth
+heightNorm = height / videoHeight
+```
+
+For example, in a 1920 x 1080 video:
+
+| | x | y | width | height |
+|---|---|---|---|---|
+| Normalized | `xNorm` = 0.25 | `yNorm` = 0.5 | `widthNorm` = 0.1 | `heightNorm` = 0.2 |
+| Pixels | `x` = 480 | `y` = 540 | `width` = 192 | `height` = 216 |
+
+NOTE: `videoWidth` and `videoHeight` are the size of the full encoded frame. Other software may report a different size for videos with a clean aperture (the `clap` atom) or non-square pixels, so use the values from `request information` for localizations exchanged with Sharktopoda.
 
 Localizations can be added, selected, deleted, or modified from either a remote app __or__ from Sharktopoda. If a localization is created/mutated in Sharktopoda, it will notify the remote app using UDP via the port defined by the `connect` command.
 

@@ -20,6 +20,7 @@ final class VideoAsset {
   var duration: CMTime
   var frameDuration: CMTime
   var frameRate: Float
+  /// Encoded frame size in pixels, with any rotation applied
   var fullSize: NSSize
   let frameTiming: FrameTiming
   
@@ -82,11 +83,19 @@ final class VideoAsset {
       )
       frameTiming = FrameTiming(frameDuration: frameDuration)
       
-      let (videoPreferredTransform, videoNaturalSize) =
-        try await videoTrack.load(.preferredTransform, .naturalSize)
+      let (videoPreferredTransform, formatDescriptions) =
+        try await videoTrack.load(.preferredTransform, .formatDescriptions)
+      guard let formatDescription = formatDescriptions.first else {
+        throw OpenVideoError.noVideo(url)
+      }
 
-      let size = videoNaturalSize.applying(videoPreferredTransform)
-      fullSize = NSMakeSize(abs(size.width), abs(size.height))
+      // Use the encoded size, not naturalSize, which applies the clean aperture (clap) and pixel
+      // aspect ratio. Playback and frame capture both use .encodedPixels, so this must match them
+      // or localizations are drawn and reported in the wrong place.
+      let dimensions = CMVideoFormatDescriptionGetDimensions(formatDescription)
+      let size = CGSize(width: Int(dimensions.width), height: Int(dimensions.height))
+        .applying(videoPreferredTransform)
+      fullSize = NSMakeSize(abs(size.width).rounded(), abs(size.height).rounded())
     } catch let error as OpenVideoError {
       throw error
     } catch let error {

@@ -13,6 +13,8 @@ struct ControlResponseInfo: ControlResponse {
   var url: String?
   var durationMillis: Int?
   var frameRate: Float?
+  var width: Int?
+  var height: Int?
   var isKey: Bool?
   
   init(using videoInfo: VideoInfo) {
@@ -22,6 +24,8 @@ struct ControlResponseInfo: ControlResponse {
     self.url = videoInfo.url
     self.durationMillis = videoInfo.durationMillis
     self.frameRate = videoInfo.frameRate
+    self.width = videoInfo.width
+    self.height = videoInfo.height
     self.isKey = videoInfo.isKey
   }
 

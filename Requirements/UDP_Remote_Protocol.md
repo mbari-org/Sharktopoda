@@ -314,7 +314,7 @@ If the window with `uuid` does not exist it should respond with
 
 It should return the `uuid` and `url` of the current or last focused window as well as the length of the video in milliseconds (named as `durationMillis`), the `frameRate` of the video file, and the `width` and `height` of the video in pixels. The `isKey` field indicates if the window is currently handling user keyboard input.
 
-`width` and `height` are integers giving the unscaled size of the video, regardless of the current window size. Any rotation stored in the video file is applied, so they describe the video as displayed. This is the same coordinate space used by [localizations](#localizations).
+`width` and `height` are integers giving the size of the full encoded video frame, regardless of the current window size. Any rotation stored in the video file is applied. A clean aperture (the `clap` atom) and a non-square pixel aspect ratio are _not_ applied. This is the same size as the video Sharktopoda displays (before scaling to the window) and the images saved by [frame capture](#frame_capture), and the same coordinate space used by [localizations](#localizations).
 
 ```json
 {
@@ -788,7 +788,7 @@ For example, in a 1920 x 1080 video:
 | Normalized | `xNorm` = 0.25 | `yNorm` = 0.5 | `widthNorm` = 0.1 | `heightNorm` = 0.2 |
 | Pixels | `x` = 480 | `y` = 540 | `width` = 192 | `height` = 216 |
 
-NOTE: For videos with non-square pixels or a clean aperture (cropping metadata), `videoWidth` and `videoHeight` can differ from the encoded frame size, and so from the size of images saved by [frame capture](#frame_capture). Use `videoWidth` and `videoHeight` only for localizations exchanged with Sharktopoda.
+NOTE: `videoWidth` and `videoHeight` are the size of the full encoded frame. Other software may report a different size for videos with a clean aperture (the `clap` atom) or non-square pixels, so use the values from `request information` for localizations exchanged with Sharktopoda.
 
 Localizations can be added, selected, deleted, or modified from either a remote app __or__ from Sharktopoda. If a localization is created/mutated in Sharktopoda, it will notify the remote app using UDP via the port defined by the `connect` command.
 
